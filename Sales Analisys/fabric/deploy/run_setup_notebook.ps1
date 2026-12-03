@@ -1,10 +1,10 @@
-# Despliega (si falta) y ejecuta nb_setup_create_schemas con lh_sales_analysis como Lakehouse por defecto.
+# Despliega (si falta) y ejecuta nb_00_setup_schemas con lh_sales_analysis como Lakehouse por defecto.
 # Crea los schemas bronze, silver y gold. Idempotente.
 # Uso: .\run_setup_notebook.ps1 [-WorkspaceName ws_sales_analysis_dev] [-LakehouseName lh_sales_analysis]
 param(
     [string]$WorkspaceName = 'ws_sales_analysis_dev',
     [string]$LakehouseName = 'lh_sales_analysis',
-    [string]$NotebookName  = 'nb_setup_create_schemas'
+    [string]$NotebookName  = 'nb_00_setup_schemas'
 )
 
 . "$PSScriptRoot\common.ps1"

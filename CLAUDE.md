@@ -23,11 +23,19 @@ Todo el trabajo se realiza dentro de esta carpeta (`Sales Analisys/fabric/`).
 - Escribe tablas Delta. La capa la da el schema (`bronze.`, `silver.`, `gold.`), por lo que las tablas NO llevan prefijo de capa; en gold usa `dim_` y `fact_`.
 
 ## Convención de nombres
-- Workspace `ws_<proyecto>_<entorno>` (p. ej. `ws_sales_analysis_dev`); Lakehouse `lh_<proyecto>` (`lh_sales_analysis`).
-- Schemas `bronze`, `silver`, `gold`; tablas y columnas en `snake_case` minúsculas.
-- Notebooks `nb_<capa|setup>_<acción>_<entidad>`; pipelines `pl_<propósito>` (padre `pl_orchestrator_*`); modelo semántico `sm_<dominio>`; reportes `rpt_<tema>`.
-- Los artefactos de Fabric se versionan en formato Git integration (`<nombre>.<Tipo>/`) y los scripts de despliegue en `Sales Analisys/fabric/deploy/`.
+- Todo en `snake_case` minúsculas con prefijo de tipo: `ws_`, `lh_`, `nb_`, `pl_`, `sm_`, `rpt_`.
+- Workspace `ws_<proyecto>_<entorno>` (`ws_sales_analysis_dev`); Lakehouse `lh_<proyecto>` (`lh_sales_analysis`).
+- Notebooks `nb_<nn>_<capa>_<acción>` (`nn` = orden de ejecución, p. ej. `nb_00_setup_schemas`, `nb_01_bronze_ingest_sales`); pipelines `pl_<propósito>` (padre `pl_orchestrator_*`).
+- Tablas: `bronze.<origen>_<entidad>`, `silver.<entidad>`, `gold.fact_*` / `gold.dim_*`. Columnas en `snake_case`.
+- Files: `Files/landing/<origen>/<entidad>/`.
 - Las cargas deben ser idempotentes (re-ejecutar no duplica datos).
+
+## Reglas para items de Fabric (Git integration)
+- Cada item vive en `<nombre>.<Tipo>/` dentro de `Sales Analisys/fabric/`.
+- No modificar los `.platform` existentes; cada item nuevo lleva un `logicalId` (GUID) nuevo.
+- Respetar el formato de `notebook-content.py` (`# Fabric notebook source`, `# METADATA`, `# CELL`).
+- Si dudas de un formato de Fabric, pregunta; no lo inventes.
+- Trabajar solo dentro de `Sales Analisys/fabric`. Los scripts de despliegue están en `deploy/`.
 
 ## Seguridad
 - Nunca incluyas secretos, claves, tokens ni cadenas de conexión en el repositorio.
