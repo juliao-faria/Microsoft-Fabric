@@ -20,7 +20,13 @@ Todo el trabajo se realiza dentro de esta carpeta (`Sales Analisys/fabric/`).
 ## Código
 - Transformaciones en PySpark, Python o SQL. Prefiere PySpark/Spark SQL para volúmenes grandes.
 - Notebooks: una responsabilidad por notebook, con parámetros en una celda inicial, sin credenciales ni rutas personales.
-- Escribe tablas Delta; usa nombres en `snake_case` y prefijos de capa (`bronze_`, `silver_`, `gold_`).
+- Escribe tablas Delta. La capa la da el schema (`bronze.`, `silver.`, `gold.`), por lo que las tablas NO llevan prefijo de capa; en gold usa `dim_` y `fact_`.
+
+## Convención de nombres
+- Workspace `ws_<proyecto>_<entorno>` (p. ej. `ws_sales_analysis_dev`); Lakehouse `lh_<proyecto>` (`lh_sales_analysis`).
+- Schemas `bronze`, `silver`, `gold`; tablas y columnas en `snake_case` minúsculas.
+- Notebooks `nb_<capa|setup>_<acción>_<entidad>`; pipelines `pl_<propósito>` (padre `pl_orchestrator_*`); modelo semántico `sm_<dominio>`; reportes `rpt_<tema>`.
+- Los artefactos de Fabric se versionan en formato Git integration (`<nombre>.<Tipo>/`) y los scripts de despliegue en `Sales Analisys/fabric/deploy/`.
 - Las cargas deben ser idempotentes (re-ejecutar no duplica datos).
 
 ## Seguridad
