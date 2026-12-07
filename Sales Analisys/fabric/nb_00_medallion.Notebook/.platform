@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_00_medallion",
+    "description": "Crea los schemas bronze, silver y gold en lh_sales_analysis (idempotente)"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "311a9601-140c-4acc-a43d-6b37d26e9b65"
+  }
+}
