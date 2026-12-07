@@ -105,7 +105,7 @@
     "parameters": {
       "source_path": {
         "type": "string",
-        "defaultValue": "juliao-faria/Microsoft-Fabric/main/Sales%20Analisys/source/"
+        "defaultValue": "juliao-faria/Microsoft-Fabric/refs/heads/main/Sales%20Analisys/source/"
       },
       "tables": {
         "type": "array",
