@@ -1,46 +1,23 @@
 {
   "properties": {
-    "parameters": {
-      "source_path": {
-        "type": "string",
-        "defaultValue": "juliao-faria/Microsoft-Fabric/main/Sales%20Analisys/source/"
-      },
-      "tables": {
-        "type": "array",
-        "defaultValue": [
-          "DimCustomer",
-          "DimDate",
-          "DimProduct",
-          "FactSalesOrder"
-        ]
-      }
-    },
     "activities": [
       {
-        "name": "for_each_table",
         "type": "ForEach",
-        "dependsOn": [],
         "typeProperties": {
+          "isSequential": false,
           "items": {
             "value": "@pipeline().parameters.tables",
             "type": "Expression"
           },
-          "isSequential": false,
           "activities": [
             {
-              "name": "copy_github_to_bronze",
               "type": "Copy",
-              "dependsOn": [],
-              "policy": {
-                "timeout": "0.01:00:00",
-                "retry": 2,
-                "retryIntervalInSeconds": 30,
-                "secureInput": false,
-                "secureOutput": false
-              },
               "typeProperties": {
                 "source": {
                   "type": "DelimitedTextSource",
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
                   "additionalColumns": [
                     {
                       "name": "ingestion_date",
@@ -60,9 +37,6 @@
                   "storeSettings": {
                     "type": "HttpReadSettings",
                     "requestMethod": "GET"
-                  },
-                  "formatSettings": {
-                    "type": "DelimitedTextReadSettings"
                   },
                   "datasetSettings": {
                     "type": "DelimitedText",
@@ -103,19 +77,45 @@
                       "properties": {
                         "type": "Lakehouse",
                         "typeProperties": {
-                          "workspaceId": "f13ba0c0-bcbe-44d8-98bb-a2b72fe6cd35",
-                          "artifactId": "0667d51b-b8a1-4207-83bf-5921c6a8c7fb",
+                          "artifactId": "287142ff-e615-47aa-bce3-67f889568386",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Tables"
                         }
                       }
                     }
                   }
                 }
-              }
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "copy_github_to_bronze",
+              "dependsOn": []
             }
           ]
-        }
+        },
+        "name": "for_each_table",
+        "dependsOn": []
       }
-    ]
+    ],
+    "parameters": {
+      "source_path": {
+        "type": "string",
+        "defaultValue": "juliao-faria/Microsoft-Fabric/main/Sales%20Analisys/source/"
+      },
+      "tables": {
+        "type": "array",
+        "defaultValue": [
+          "DimCustomer",
+          "DimDate",
+          "DimProduct",
+          "FactSalesOrder"
+        ]
+      }
+    }
   }
 }
