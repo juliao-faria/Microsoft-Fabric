@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_daily_load",
+    "description": "Carga los CSV de GitHub en las tablas del schema bronze de lh_sales_analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7893415b-171a-4609-bfdb-cb22443ee867"
+  }
+}
