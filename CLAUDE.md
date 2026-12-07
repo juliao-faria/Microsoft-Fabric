@@ -30,12 +30,61 @@ Todo el trabajo se realiza dentro de esta carpeta (`Sales Analisys/fabric/`).
 - Files: `Files/landing/<origen>/<entidad>/`.
 - Las cargas deben ser idempotentes (re-ejecutar no duplica datos).
 
-## Reglas para items de Fabric (Git integration)
-- Cada item vive en `<nombre>.<Tipo>/` dentro de `Sales Analisys/fabric/`.
-- No modificar los `.platform` existentes; cada item nuevo lleva un `logicalId` (GUID) nuevo.
-- Respetar el formato de `notebook-content.py` (`# Fabric notebook source`, `# METADATA`, `# CELL`).
-- Si dudas de un formato de Fabric, pregunta; no lo inventes.
-- Trabajar solo dentro de `Sales Analisys/fabric`. Los scripts de despliegue están en `deploy/`.
+## Items de Fabric como código (Git integration)
+
+### Reglas generales
+- Cada item vive en `Sales Analisys/fabric/<displayName>.<Tipo>/`; carpeta y `displayName` coinciden.
+- No modificar los `.platform` existentes. Un item nuevo (o copiado) lleva un `logicalId` nuevo, generado con `[guid]::NewGuid()`, y su propio `displayName`.
+- `logicalId` (en Git) no es el id del item en el workspace; no usar uno en lugar del otro.
+- No inventar GUIDs de workspace, item o conexión: obtenerlos de Fabric (API o archivos ya sincronizados) o preguntar.
+- Si Fabric reescribe un archivo al sincronizar, su versión es la referencia de formato.
+- Si dudas de un formato, consulta la documentación de Microsoft Learn o pregunta; no lo inventes. Para un tipo de item sin ejemplo en el repo, pedir que se cree uno mínimo en el workspace y se haga commit desde Fabric, y usarlo como plantilla.
+- JSON válido y UTF-8 sin BOM (en PowerShell 5.1, `-Encoding utf8` añade BOM; usar la herramienta de escritura o PowerShell 7).
+
+### `.platform`
+```json
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": { "type": "Notebook", "displayName": "nb_00_setup_schemas", "description": "..." },
+  "config": { "version": "2.0", "logicalId": "<guid>" }
+}
+```
+`type` distingue mayúsculas: `Lakehouse`, `Notebook`, `DataPipeline`, `SemanticModel`, `Report`.
+
+### Archivos por tipo
+| Tipo | Archivos además de `.platform` |
+|---|---|
+| Lakehouse | `lakehouse.metadata.json`, `shortcuts.metadata.json` |
+| Notebook | `notebook-content.py` |
+| DataPipeline | `pipeline-content.json` |
+| SemanticModel | `definition.pbism`, `definition/` (TMDL) |
+| Report | `definition.pbir`, `definition/` (PBIR) |
+
+### Lakehouse
+- Git guarda solo la definición, no las tablas ni los archivos. Los schemas se crean con `nb_00_setup_schemas` (`CREATE SCHEMA IF NOT EXISTS`).
+- Al crearlo por REST API, habilitar schemas con `creationPayload.enableSchemas = true`.
+
+### Notebook (`notebook-content.py`)
+- Primera línea `# Fabric notebook source`, seguida del bloque `# METADATA ********************` del notebook (`kernel_info`, `dependencies`).
+- Celdas: `# CELL ********************`, `# MARKDOWN ********************` (cada línea con `# `) o `# PARAMETERS CELL ********************` para parámetros.
+- Cada celda de código termina con su bloque `# METADATA ********************` (líneas `# META`) con `language` y `language_group`.
+- Magics en archivos `.py`: prefijar cada línea con `# MAGIC ` (p. ej. `# MAGIC %%sql`).
+- En un notebook nuevo no escribir a mano ids de lakehouse o workspace en `dependencies`; conservar los que haya escrito Fabric.
+
+### DataPipeline (`pipeline-content.json`)
+- Estructura: `properties.activities[]` con `name`, `type`, `dependsOn`, `policy`, `typeProperties`.
+- Notebook: actividad `TridentNotebook` con `notebookId`, `workspaceId` y `parameters`.
+- Para invocar pipelines hijos y para las conexiones, copiar la forma de un pipeline exportado por Fabric.
+- Definir `timeout` y `retry` explícitos y encadenar con `dependsOn` (`Succeeded`).
+
+### SemanticModel y Report
+- Modelo en TMDL (no `model.bim`) sobre las tablas `gold`, con relaciones y medidas DAX explícitas.
+- Reporte en PBIR; `definition.pbir` referencia el modelo por ruta relativa (`byPath`: `../sm_sales_analysis.SemanticModel`).
+
+### Validación y despliegue
+- Antes de commit: validar que los JSON parsean y que no hay `logicalId` repetidos.
+- Despliegue preferido: Git integration (carpeta `Sales Analisys/fabric`). Los scripts REST van en `deploy/`: idempotentes, parametrizados por workspace, con token de `az login` y esperando las operaciones largas (HTTP 202).
+- No dar un item por funcional sin haberlo sincronizado o ejecutado en Fabric; indicar qué queda sin verificar.
 
 ## Seguridad
 - Nunca incluyas secretos, claves, tokens ni cadenas de conexión en el repositorio.
@@ -45,6 +94,8 @@ Todo el trabajo se realiza dentro de esta carpeta (`Sales Analisys/fabric/`).
 - Commits pequeños y descriptivos, en español, con una sola idea cada uno.
 - Antes de commit: revisa `git status` y `git diff`; solo añade archivos de `Sales Analisys/fabric/`.
 - Haz push a `main` solo tras el commit; nunca uses `--force`.
+- Fabric también hace commits en `main`: ejecutar `git pull` antes de editar y antes del push.
+- No incluir borrados de items en un commit sin que se hayan pedido.
 - No subas archivos de datos grandes ni salidas de ejecución de notebooks.
 
 ## Idioma
