@@ -1,0 +1,144 @@
+{
+  "properties": {
+    "parameters": {
+      "source_path": {
+        "type": "string",
+        "defaultValue": "juliao-faria/Microsoft-Fabric/refs/heads/main/Sales%20Analisys/source/"
+      },
+      "target_schema": {
+        "type": "string",
+        "defaultValue": "bronze"
+      },
+      "files": {
+        "type": "array",
+        "defaultValue": [
+          {
+            "file": "DimCustomer.csv",
+            "table": "github_customer"
+          },
+          {
+            "file": "DimDate.csv",
+            "table": "github_date"
+          },
+          {
+            "file": "DimProduct.csv",
+            "table": "github_product"
+          },
+          {
+            "file": "FactSalesOrder.csv",
+            "table": "github_sales_order"
+          }
+        ]
+      }
+    },
+    "activities": [
+      {
+        "name": "for_each_file",
+        "type": "ForEach",
+        "dependsOn": [],
+        "typeProperties": {
+          "items": {
+            "value": "@pipeline().parameters.files",
+            "type": "Expression"
+          },
+          "isSequential": false,
+          "activities": [
+            {
+              "name": "copy_csv_to_bronze",
+              "type": "Copy",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.00:30:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "additionalColumns": [
+                    {
+                      "name": "_source_file",
+                      "value": {
+                        "value": "@item().file",
+                        "type": "Expression"
+                      }
+                    },
+                    {
+                      "name": "_ingestion_date",
+                      "value": {
+                        "value": "@utcNow()",
+                        "type": "Expression"
+                      }
+                    }
+                  ],
+                  "storeSettings": {
+                    "type": "HttpReadSettings",
+                    "requestMethod": "GET"
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
+                  "datasetSettings": {
+                    "annotations": [],
+                    "type": "DelimitedText",
+                    "typeProperties": {
+                      "location": {
+                        "type": "HttpServerLocation",
+                        "relativeUrl": {
+                          "value": "@concat(pipeline().parameters.source_path, item().file)",
+                          "type": "Expression"
+                        }
+                      },
+                      "columnDelimiter": ",",
+                      "quoteChar": "\"",
+                      "escapeChar": "\"",
+                      "firstRowAsHeader": true
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "<ID_CONEXION_HTTP>"
+                    }
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "OverwriteSchema",
+                  "datasetSettings": {
+                    "annotations": [],
+                    "linkedService": {
+                      "name": "lh_sales_analysis",
+                      "properties": {
+                        "annotations": [],
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "workspaceId": "6a43979e-c040-4d21-bf6d-1eb6e779adeb",
+                          "artifactId": "c9412f79-dcb1-44fd-a56c-99886334acc4",
+                          "rootFolder": "Tables"
+                        }
+                      }
+                    },
+                    "type": "LakehouseTable",
+                    "schema": [],
+                    "typeProperties": {
+                      "schema": {
+                        "value": "@pipeline().parameters.target_schema",
+                        "type": "Expression"
+                      },
+                      "table": {
+                        "value": "@item().table",
+                        "type": "Expression"
+                      }
+                    }
+                  }
+                },
+                "enableStaging": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
