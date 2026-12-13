@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_00_setup_schemas",
+    "description": "Crea los schemas bronze, silver y gold en el lakehouse"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "28bb4f05-1aa5-4f18-9d1b-c1ade882e0ed"
+  }
+}
