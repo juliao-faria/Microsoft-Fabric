@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Lakehouse",
+    "displayName": "lh_sales_analysis",
+    "description": "Lakehouse del proyecto Sales Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "319d5216-e11f-45b4-b345-a5ef39fd974d"
+  }
+}
