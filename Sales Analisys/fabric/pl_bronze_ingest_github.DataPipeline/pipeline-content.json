@@ -1,5 +1,114 @@
 {
   "properties": {
+    "activities": [
+      {
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": false,
+          "items": {
+            "value": "@pipeline().parameters.files",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
+                  "additionalColumns": [
+                    {
+                      "name": "_source_file",
+                      "value": {
+                        "value": "@item().file",
+                        "type": "Expression"
+                      }
+                    },
+                    {
+                      "name": "_ingestion_date",
+                      "value": {
+                        "value": "@utcNow()",
+                        "type": "Expression"
+                      }
+                    }
+                  ],
+                  "storeSettings": {
+                    "type": "HttpReadSettings",
+                    "requestMethod": "GET"
+                  },
+                  "datasetSettings": {
+                    "type": "DelimitedText",
+                    "typeProperties": {
+                      "location": {
+                        "type": "HttpServerLocation",
+                        "relativeUrl": {
+                          "value": "@concat(pipeline().parameters.source_path, item().file)",
+                          "type": "Expression"
+                        }
+                      },
+                      "columnDelimiter": ",",
+                      "quoteChar": "\"",
+                      "escapeChar": "\"",
+                      "firstRowAsHeader": true
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "<ID_CONEXION_HTTP>"
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "OverwriteSchema",
+                  "datasetSettings": {
+                    "type": "LakehouseTable",
+                    "typeProperties": {
+                      "schema": {
+                        "value": "@pipeline().parameters.target_schema",
+                        "type": "Expression"
+                      },
+                      "table": {
+                        "value": "@item().table",
+                        "type": "Expression"
+                      }
+                    },
+                    "schema": [],
+                    "linkedService": {
+                      "name": "lh_sales_analysis",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "377ae681-7588-4292-8131-e92735e0dc61",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Tables"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.00:30:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 30,
+                "secureInput": false,
+                "secureOutput": false
+              },
+              "name": "copy_csv_to_bronze",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "for_each_file",
+        "dependsOn": []
+      }
+    ],
     "parameters": {
       "source_path": {
         "type": "string",
@@ -30,115 +139,6 @@
           }
         ]
       }
-    },
-    "activities": [
-      {
-        "name": "for_each_file",
-        "type": "ForEach",
-        "dependsOn": [],
-        "typeProperties": {
-          "items": {
-            "value": "@pipeline().parameters.files",
-            "type": "Expression"
-          },
-          "isSequential": false,
-          "activities": [
-            {
-              "name": "copy_csv_to_bronze",
-              "type": "Copy",
-              "dependsOn": [],
-              "policy": {
-                "timeout": "0.00:30:00",
-                "retry": 2,
-                "retryIntervalInSeconds": 30,
-                "secureOutput": false,
-                "secureInput": false
-              },
-              "typeProperties": {
-                "source": {
-                  "type": "DelimitedTextSource",
-                  "additionalColumns": [
-                    {
-                      "name": "_source_file",
-                      "value": {
-                        "value": "@item().file",
-                        "type": "Expression"
-                      }
-                    },
-                    {
-                      "name": "_ingestion_date",
-                      "value": {
-                        "value": "@utcNow()",
-                        "type": "Expression"
-                      }
-                    }
-                  ],
-                  "storeSettings": {
-                    "type": "HttpReadSettings",
-                    "requestMethod": "GET"
-                  },
-                  "formatSettings": {
-                    "type": "DelimitedTextReadSettings"
-                  },
-                  "datasetSettings": {
-                    "annotations": [],
-                    "type": "DelimitedText",
-                    "typeProperties": {
-                      "location": {
-                        "type": "HttpServerLocation",
-                        "relativeUrl": {
-                          "value": "@concat(pipeline().parameters.source_path, item().file)",
-                          "type": "Expression"
-                        }
-                      },
-                      "columnDelimiter": ",",
-                      "quoteChar": "\"",
-                      "escapeChar": "\"",
-                      "firstRowAsHeader": true
-                    },
-                    "schema": [],
-                    "externalReferences": {
-                      "connection": "<ID_CONEXION_HTTP>"
-                    }
-                  }
-                },
-                "sink": {
-                  "type": "LakehouseTableSink",
-                  "tableActionOption": "OverwriteSchema",
-                  "datasetSettings": {
-                    "annotations": [],
-                    "linkedService": {
-                      "name": "lh_sales_analysis",
-                      "properties": {
-                        "annotations": [],
-                        "type": "Lakehouse",
-                        "typeProperties": {
-                          "workspaceId": "6a43979e-c040-4d21-bf6d-1eb6e779adeb",
-                          "artifactId": "c9412f79-dcb1-44fd-a56c-99886334acc4",
-                          "rootFolder": "Tables"
-                        }
-                      }
-                    },
-                    "type": "LakehouseTable",
-                    "schema": [],
-                    "typeProperties": {
-                      "schema": {
-                        "value": "@pipeline().parameters.target_schema",
-                        "type": "Expression"
-                      },
-                      "table": {
-                        "value": "@item().table",
-                        "type": "Expression"
-                      }
-                    }
-                  }
-                },
-                "enableStaging": false
-              }
-            }
-          ]
-        }
-      }
-    ]
+    }
   }
 }
